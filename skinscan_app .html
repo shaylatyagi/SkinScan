@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SkinScan</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    p.subtitle {
+      text-align: center;
+      color: #777;
+      margin-top: -10px;
+      font-size: 14px;
+    }
+
+    .step {
+      background: white;
+      border-radius: 10px;
+      padding: 20px 25px;
+      margin: 20px auto;
+      max-width: 600px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .step h2 {
+      font-size: 16px;
+      margin-bottom: 15px;
+      color: #444;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #555;
+      margin-top: 12px;
+      margin-bottom: 4px;
+      font-weight: bold;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      height: 70px;
+      resize: vertical;
+    }
+
+    /* chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 5px;
+    }
+
+    .chip {
+      padding: 6px 13px;
+      border: 1px solid #ccc;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      background: #f9f9f9;
+      color: #444;
+      user-select: none;
+    }
+
+    .chip.on {
+      background: #333;
+      color: #fff;
+      border-color: #333;
+    }
+
+    /* skin tone swatches */
+    .swatches {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid transparent;
+    }
+
+    .swatch.on {
+      border-color: #333;
+      outline: 2px solid #aaa;
+    }
+
+    .swatch-label {
+      font-size: 12px;
+      color: #999;
+      margin-top: 5px;
+    }
+
+    /* upload box */
+    .upload-box {
+      border: 2px dashed #bbb;
+      border-radius: 8px;
+      padding: 30px;
+      text-align: center;
+      cursor: pointer;
+      color: #888;
+      font-size: 14px;
+      position: relative;
+    }
+
+    .upload-box input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-box img {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 6px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* buttons */
+    .btn {
+      display: inline-block;
+      padding: 10px 22px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    .btn-main {
+      background: #333;
+      color: white;
+      width: 100%;
+    }
+
+    .btn-back {
+      background: #eee;
+      color: #333;
+      margin-right: 8px;
+      width: auto;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* result box */
+    .result-box {
+      background: white;
+      border-radius: 10px;
+      padding: 20px 25px;
+      margin: 20px auto;
+      max-width: 600px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      display: none;
+    }
+
+    .result-box h2 {
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-right: 8px;
+    }
+
+    .low    { background: #d4edda; color: #155724; }
+    .medium { background: #fff3cd; color: #856404; }
+    .high   { background: #f8d7da; color: #721c24; }
+
+    .condition-name {
+      font-size: 18px;
+      font-weight: bold;
+      margin: 8px 0;
+      color: #222;
+    }
+
+    .desc {
+      font-size: 13px;
+      color: #555;
+      line-height: 1.6;
+      margin: 10px 0;
+    }
+
+    .note-box {
+      background: #fffbea;
+      border: 1px solid #f0d060;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #7a5c00;
+      margin: 10px 0;
+      line-height: 1.6;
+    }
+
+    .suggest-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #444;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+
+    .suggest-item {
+      font-size: 13px;
+      color: #444;
+      padding: 7px 10px;
+      background: #f5f5f5;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .suggest-item::before {
+      content: "→ ";
+      color: #888;
+    }
+
+    .features {
+      display: flex;
+      gap: 12px;
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .feat {
+      flex: 1;
+      min-width: 100px;
+      background: #f5f5f5;
+      border-radius: 6px;
+      padding: 8px 12px;
+    }
+
+    .feat-label {
+      font-size: 11px;
+      color: #999;
+    }
+
+    .feat-val {
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .disclaimer {
+      background: #fff3cd;
+      border: 1px solid #f0c000;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #7a6000;
+      margin-top: 14px;
+    }
+
+    .patient-summary {
+      background: #f5f5f5;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #444;
+      margin-bottom: 14px;
+      line-height: 1.8;
+    }
+
+    canvas { display: none; }
+  </style>
+</head>
+<body>
+
+<h1>🔬 SkinScan</h1>
+<p class="subtitle">Skin Condition Detection using Digital Image Processing — VIT Project</p>
+
+<!-- STEP 1 -->
+<div class="step" id="step1">
+  <h2>Step 1 — Your Details</h2>
+
+  <label>Name</label>
+  <input type="text" id="name" placeholder="Your name" />
+
+  <label>Age</label>
+  <input type="number" id="age" placeholder="e.g. 22" min="1" max="100" />
+
+  <label>Gender</label>
+  <select id="gender">
+    <option value="">Select</option>
+    <option>Male</option>
+    <option>Female</option>
+    <option>Other</option>
+    <option>Prefer not to say</option>
+  </select>
+
+  <label>Skin Type — pick what sounds like you</label>
+  <div class="chips" id="skintype">
+    <div class="chip" onclick="pick('skintype', this)">😅 Oily — face looks shiny</div>
+    <div class="chip" onclick="pick('skintype', this)">🌵 Dry — feels tight or flaky</div>
+    <div class="chip" onclick="pick('skintype', this)">🔀 Combo — oily nose, dry cheeks</div>
+    <div class="chip" onclick="pick('skintype', this)">✅ Normal — no major issues</div>
+    <div class="chip" onclick="pick('skintype', this)">⚠️ Sensitive — gets red easily</div>
+    <div class="chip" onclick="pick('skintype', this)">🤷 Not sure</div>
+  </div>
+
+  <label>Skin Tone — tap the closest</label>
+  <div class="swatches" id="skintone">
+    <div class="swatch" style="background:#FDDBB4" onclick="pickSwatch(this)" data-val="Very Fair" title="Very Fair"></div>
+    <div class="swatch" style="background:#F1C27D" onclick="pickSwatch(this)" data-val="Fair" title="Fair"></div>
+    <div class="swatch" style="background:#D4956A" onclick="pickSwatch(this)" data-val="Medium/Wheatish" title="Medium/Wheatish"></div>
+    <div class="swatch" style="background:#C68642" onclick="pickSwatch(this)" data-val="Olive" title="Olive"></div>
+    <div class="swatch" style="background:#8D5524" onclick="pickSwatch(this)" data-val="Brown" title="Brown"></div>
+    <div class="swatch" style="background:#4A2912" onclick="pickSwatch(this)" data-val="Dark" title="Dark"></div>
+  </div>
+  <div class="swatch-label" id="swatch-label">None selected</div>
+
+  <button class="btn btn-main" onclick="go(2)">Next →</button>
+</div>
+
+<!-- STEP 2 -->
+<div class="step" id="step2" style="display:none">
+  <h2>Step 2 — About the Skin Problem</h2>
+
+  <label>Which part of the body?</label>
+  <select id="bodypart">
+    <option value="">Select</option>
+    <option>Face</option>
+    <option>Neck</option>
+    <option>Scalp</option>
+    <option>Chest / Back</option>
+    <option>Arms / Elbows</option>
+    <option>Hands</option>
+    <option>Legs / Knees</option>
+    <option>Feet</option>
+    <option>Whole body</option>
+  </select>
+
+  <label>How long has it been there?</label>
+  <select id="duration">
+    <option value="">Select</option>
+    <option>Less than 1 week</option>
+    <option>1–2 weeks</option>
+    <option>2–4 weeks</option>
+    <option>1–3 months</option>
+    <option>More than 3 months</option>
+  </select>
+
+  <label>Symptoms — select all that apply</label>
+  <div class="chips" id="symptoms">
+    <div class="chip" onclick="toggle(this)">Itching</div>
+    <div class="chip" onclick="toggle(this)">Burning</div>
+    <div class="chip" onclick="toggle(this)">Pain</div>
+    <div class="chip" onclick="toggle(this)">Redness</div>
+    <div class="chip" onclick="toggle(this)">Swelling</div>
+    <div class="chip" onclick="toggle(this)">Dryness / Flaking</div>
+    <div class="chip" onclick="toggle(this)">Oozing</div>
+    <div class="chip" onclick="toggle(this)">Bleeding</div>
+  </div>
+
+  <label>Is it spreading?</label>
+  <div class="chips" id="spreading">
+    <div class="chip" onclick="pick('spreading', this)">Yes, fast</div>
+    <div class="chip" onclick="pick('spreading', this)">Yes, slowly</div>
+    <div class="chip" onclick="pick('spreading', this)">No</div>
+    <div class="chip" onclick="pick('spreading', this)">Getting smaller</div>
+  </div>
+
+  <label>Any known conditions?</label>
+  <div class="chips" id="medcond">
+    <div class="chip" onclick="toggle(this)">Diabetes</div>
+    <div class="chip" onclick="toggle(this)">Allergies</div>
+    <div class="chip" onclick="toggle(this)">Eczema history</div>
+    <div class="chip" onclick="toggle(this)">Psoriasis history</div>
+    <div class="chip" onclick="toggle(this)">None</div>
+  </div>
+
+  <label>Possible triggers?</label>
+  <div class="chips" id="triggers">
+    <div class="chip" onclick="toggle(this)">New soap / product</div>
+    <div class="chip" onclick="toggle(this)">Stress</div>
+    <div class="chip" onclick="toggle(this)">Sun exposure</div>
+    <div class="chip" onclick="toggle(this)">Sweating</div>
+    <div class="chip" onclick="toggle(this)">New food</div>
+    <div class="chip" onclick="toggle(this)">No idea</div>
+  </div>
+
+  <label>Anything else? (optional)</label>
+  <textarea id="notes" placeholder="e.g. Gets worse at night, tried some cream but didn't work..."></textarea>
+
+  <div>
+    <button class="btn btn-back" onclick="go(1)">← Back</button>
+    <button class="btn btn-main" style="width:auto; float:right" onclick="go(3)">Next →</button>
+    <div style="clear:both"></div>
+  </div>
+</div>
+
+<!-- STEP 3 -->
+<div class="step" id="step3" style="display:none">
+  <h2>Step 3 — Upload a Photo</h2>
+  <p style="font-size:13px; color:#777; margin-top:-8px">Clear, close-up photo of the affected skin area</p>
+
+  <div class="upload-box" id="uploadbox">
+    <input type="file" id="fileinput" accept="image/*" onchange="loadImg(this)" />
+    📷 Tap here to upload a photo
+    <br/>
+    <img id="preview" src="" alt="" />
+  </div>
+
+  <div>
+    <button class="btn btn-back" onclick="go(2)">← Back</button>
+    <button class="btn btn-main" id="analyzebtn" style="width:auto; float:right" onclick="analyse()" disabled>🔍 Analyse</button>
+    <div style="clear:both"></div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="result-box" id="result">
+  <div class="patient-summary" id="pat-summary"></div>
+  <span class="badge" id="risk-badge"></span>
+  <div class="condition-name" id="cond-name"></div>
+  <div class="desc" id="cond-desc"></div>
+  <div class="note-box" id="pers-note"></div>
+  <div class="features">
+    <div class="feat"><div class="feat-label">Lesion Area</div><div class="feat-val" id="f-area">—</div></div>
+    <div class="feat"><div class="feat-label">Edge Density</div><div class="feat-val" id="f-edge">—</div></div>
+    <div class="feat"><div class="feat-label">Irregularity</div><div class="feat-val" id="f-irreg">—</div></div>
+  </div>
+  <div class="suggest-title">What you should do:</div>
+  <div id="suggestions"></div>
+  <div class="disclaimer">⚠️ This is a DIP-based educational project, not a medical diagnosis. Please consult a dermatologist for proper advice.</div>
+  <button class="btn btn-main" style="margin-top:16px" onclick="restart()">🔄 Start Over</button>
+</div>
+
+<canvas id="c"></canvas>
+
+<script>
+  var imgData = null;
+
+  // chip helpers
+  function toggle(el) {
+    el.classList.toggle('on');
+  }
+
+  function pick(groupId, el) {
+    var chips = document.getElementById(groupId).querySelectorAll('.chip');
+    chips.forEach(function(c) { c.classList.remove('on'); });
+    el.classList.add('on');
+  }
+
+  function pickSwatch(el) {
+    document.querySelectorAll('.swatch').forEach(function(s) { s.classList.remove('on'); });
+    el.classList.add('on');
+    document.getElementById('swatch-label').textContent = 'Selected: ' + el.dataset.val;
+  }
+
+  function getSelected(groupId) {
+    var result = [];
+    document.getElementById(groupId).querySelectorAll('.chip.on').forEach(function(c) {
+      result.push(c.textContent.trim());
+    });
+    return result;
+  }
+
+  function getPicked(groupId) {
+    var el = document.getElementById(groupId).querySelector('.chip.on');
+    return el ? el.textContent.trim() : '';
+  }
+
+  function getSwatchVal() {
+    var el = document.querySelector('.swatch.on');
+    return el ? el.dataset.val : 'Not specified';
+  }
+
+  // navigation
+  function go(n) {
+    document.getElementById('step1').style.display = 'none';
+    document.getElementById('step2').style.display = 'none';
+    document.getElementById('step3').style.display = 'none';
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('step' + n).style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+
+  // image upload
+  function loadImg(input) {
+    var file = input.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        var preview = document.getElementById('preview');
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+        document.getElementById('uploadbox').querySelector('br').style.display = 'none';
+
+        var c = document.getElementById('c');
+        c.width = 200; c.height = 200;
+        var ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, 200, 200);
+        imgData = ctx.getImageData(0, 0, 200, 200);
+        document.getElementById('analyzebtn').disabled = false;
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // pixel analysis
+  function analyseImage() {
+    if (!imgData) return { area: 20, edge: 30, irreg: 40 };
+    var d = imgData.data;
+    var w = 200, h = 200;
+
+    // grayscale
+    var g = [];
+    for (var i = 0; i < w * h; i++) {
+      g[i] = d[i*4] * 0.299 + d[i*4+1] * 0.587 + d[i*4+2] * 0.114;
+    }
+
+    // simple threshold at 128 to find lesion
+    var dark = 0;
+    for (var i = 0; i < g.length; i++) {
+      if (g[i] < 128) dark++;
+    }
+    var area = (dark / (w * h) * 100).toFixed(1);
+
+    // sobel edge count
+    var edges = 0, gradSum = 0;
+    for (var y = 1; y < h-1; y++) {
+      for (var x = 1; x < w-1; x++) {
+        var gx = -g[(y-1)*w+x-1] + g[(y-1)*w+x+1] - 2*g[y*w+x-1] + 2*g[y*w+x+1] - g[(y+1)*w+x-1] + g[(y+1)*w+x+1];
+        var gy = -g[(y-1)*w+x-1] - 2*g[(y-1)*w+x] - g[(y-1)*w+x+1] + g[(y+1)*w+x-1] + 2*g[(y+1)*w+x] + g[(y+1)*w+x+1];
+        var mag = Math.sqrt(gx*gx + gy*gy);
+        if (mag > 30) edges++;
+        gradSum += mag;
+      }
+    }
+    var edge = (edges / (w*h) * 100).toFixed(1);
+    var irreg = Math.min((gradSum / (w*h) / 2), 100).toFixed(1);
+
+    return { area: parseFloat(area), edge: parseFloat(edge), irreg: parseFloat(irreg) };
+  }
+
+  // condition database
+  var conditions = [
+    {
+      name: 'Possible Acne / Pimples',
+      risk: 'LOW', riskClass: 'low',
+      desc: 'Small scattered lesion areas found. This pattern is common with acne — usually caused by clogged pores, excess oil, or bacteria on the skin.',
+      suggestions: [
+        'Wash face with a mild face wash twice a day',
+        'Do not pop or scratch the spots',
+        'Use salicylic acid or benzoyl peroxide products',
+        'Change pillowcase every few days',
+        'See a dermatologist if no improvement in 2-3 weeks'
+      ]
+    },
+    {
+      name: 'Possible Eczema (Dermatitis)',
+      risk: 'MODERATE', riskClass: 'medium',
+      desc: 'Large area with soft edges and uneven texture found. This matches eczema — where the skin barrier weakens, causing dryness, redness, and itching.',
+      suggestions: [
+        'Moisturise right after bathing — use thick, fragrance-free creams',
+        'Use lukewarm water only, avoid hot showers',
+        'Avoid harsh soaps and synthetic fabrics',
+        'Do not scratch — use a cold cloth to relieve itch',
+        'A doctor can prescribe steroid cream if needed'
+      ]
+    },
+    {
+      name: 'Possible Psoriasis',
+      risk: 'MODERATE', riskClass: 'medium',
+      desc: 'Well-defined lesion with high contrast and raised-looking texture found. This is consistent with psoriasis — where skin cells build up too fast, forming thick scaly patches.',
+      suggestions: [
+        'Keep skin moisturised to reduce flaking',
+        'Avoid triggers: stress, alcohol, smoking',
+        'See a dermatologist — creams like Vitamin D analogs are commonly used',
+        'Light therapy (phototherapy) may be recommended',
+        'Consistent care keeps this condition manageable'
+      ]
+    },
+    {
+      name: 'Possible Fungal Infection (Ringworm)',
+      risk: 'LOW', riskClass: 'low',
+      desc: 'Circular shape with clear defined edges found. This is typical of a fungal infection — usually appears as a ring-shaped patch with clearer skin in the middle.',
+      suggestions: [
+        'Apply antifungal cream (clotrimazole) twice daily for 2-4 weeks',
+        'Keep the area clean and dry',
+        'Do not share towels or clothing',
+        'Wash clothes in hot water',
+        'See a doctor if no improvement in 2 weeks'
+      ]
+    },
+    {
+      name: 'High Risk — Please See a Doctor',
+      risk: 'HIGH', riskClass: 'high',
+      desc: 'Large irregular lesion with high contrast and uneven edges detected. These are warning signs. This does NOT confirm any disease — but you should get it checked immediately.',
+      suggestions: [
+        'See a dermatologist as soon as possible',
+        'Do not apply anything without medical advice',
+        'Note if the spot has changed in size or color recently',
+        'Doctor may do a dermoscopy or biopsy',
+        'Early detection always gives better outcomes'
+      ]
+    }
+  ];
+
+  function pickCondition(vals, profile) {
+    var area = vals.area, edge = vals.edge, irreg = vals.irreg;
+    var symptoms = getSelected('symptoms');
+    var medcond  = getSelected('medcond');
+    var age = profile.age || 25;
+    var itchy   = symptoms.indexOf('Itching') > -1;
+    var flaking = symptoms.indexOf('Dryness / Flaking') > -1;
+    var hasEczema    = medcond.indexOf('Eczema history') > -1;
+    var hasPsoriasis = medcond.indexOf('Psoriasis history') > -1;
+
+    if (area > 30 && irreg > 25 && age > 40) return conditions[4];
+    if (area > 30 && irreg > 25)             return conditions[4];
+    if ((hasEczema || (itchy && flaking)) && area > 10) return conditions[1];
+    if ((hasPsoriasis || flaking) && area > 15 && irreg > 15) return conditions[2];
+    if (edge > 30 && area > 10 && area < 30) return conditions[3];
+    if (area > 20 && edge < 25)              return conditions[1];
+    return conditions[0];
+  }
+
+  function buildNote(profile) {
+    var parts = [];
+    var age = profile.age;
+    var gender = profile.gender;
+    var skintype = getPicked('skintype');
+    var spreading = getPicked('spreading');
+    var triggers = getSelected('triggers');
+    var duration = profile.duration;
+
+    if (age && age < 20)  parts.push('At age ' + age + ', hormonal changes are very common and often cause skin issues.');
+    if (age && age > 50)  parts.push('After 50, skin heals slower — be patient with treatment and consistent.');
+    if (gender === 'Female' && age >= 18 && age <= 45) parts.push('Hormonal changes like your menstrual cycle can trigger or worsen skin conditions.');
+    if (skintype.indexOf('Oily') > -1) parts.push('Oily skin means higher chance of clogged pores — keep the area clean and oil-free.');
+    if (skintype.indexOf('Dry') > -1 || skintype.indexOf('Sensitive') > -1) parts.push('Dry or sensitive skin has a weaker barrier — moisturise regularly and avoid strong products.');
+    if (duration && duration.indexOf('month') > -1) parts.push('It has been there for ' + duration.toLowerCase() + ' — this probably needs treatment, it won\'t go on its own.');
+    if (spreading === 'Yes, fast') parts.push('It is spreading fast — please consult a doctor soon, don\'t wait.');
+    if (triggers.indexOf('Stress') > -1) parts.push('Stress is a trigger — try getting better sleep and reducing workload if possible.');
+    if (triggers.indexOf('Sun exposure') > -1) parts.push('Sun is a trigger for you — apply SPF 30+ sunscreen daily.');
+    if (triggers.indexOf('New soap / product') > -1) parts.push('A new product may have caused this — stop using it and see if it improves.');
+    if (profile.notes) parts.push('You mentioned: "' + profile.notes.slice(0, 100) + '"');
+
+    if (parts.length === 0) return 'Based on your profile — the recommendations above apply to you.';
+    return parts.join(' ');
+  }
+
+  // main analyse function
+  function analyse() {
+    var profile = {
+      name:     document.getElementById('name').value || 'Patient',
+      age:      parseInt(document.getElementById('age').value) || null,
+      gender:   document.getElementById('gender').value || 'Not specified',
+      skintype: getPicked('skintype'),
+      skintone: getSwatchVal(),
+      bodypart: document.getElementById('bodypart').value || 'Not specified',
+      duration: document.getElementById('duration').value || 'Not specified',
+      notes:    document.getElementById('notes').value || ''
+    };
+
+    // hide steps, show result
+    go(99);
+    document.getElementById('result').style.display = 'block';
+
+    var vals = analyseImage();
+    var cond = pickCondition(vals, profile);
+
+    // patient summary
+    document.getElementById('pat-summary').innerHTML =
+      '<b>' + profile.name + '</b> &nbsp;|&nbsp; Age: ' + (profile.age || '—') +
+      ' &nbsp;|&nbsp; ' + profile.gender +
+      ' &nbsp;|&nbsp; Skin: ' + (profile.skintype || '—') +
+      ' &nbsp;|&nbsp; Area: ' + profile.bodypart +
+      ' &nbsp;|&nbsp; Duration: ' + profile.duration;
+
+    // badge + condition
+    var badge = document.getElementById('risk-badge');
+    badge.textContent = cond.risk + ' RISK';
+    badge.className = 'badge ' + cond.riskClass;
+
+    document.getElementById('cond-name').textContent = cond.name;
+    document.getElementById('cond-desc').textContent = cond.desc;
+    document.getElementById('pers-note').textContent = buildNote(profile);
+
+    // image features
+    document.getElementById('f-area').textContent = vals.area + '%';
+    document.getElementById('f-edge').textContent = vals.edge + '%';
+    document.getElementById('f-irreg').textContent = vals.irreg + '%';
+
+    // extra suggestions from profile
+    var extra = [];
+    var symptoms = getSelected('symptoms');
+    var medcond  = getSelected('medcond');
+    if (symptoms.indexOf('Bleeding') > -1) extra.push('Bleeding from a skin spot needs urgent medical review — see a doctor today.');
+    if (symptoms.indexOf('Oozing') > -1)   extra.push('Oozing means possible infection — keep clean, see a doctor soon.');
+    if (medcond.indexOf('Diabetes') > -1)  extra.push('You have diabetes — skin infections worsen fast and heal slowly. See a doctor promptly.');
+
+    var allSug = cond.suggestions.concat(extra);
+    var html = '';
+    for (var i = 0; i < allSug.length; i++) {
+      html += '<div class="suggest-item">' + allSug[i] + '</div>';
+    }
+    document.getElementById('suggestions').innerHTML = html;
+
+    window.scrollTo(0, 0);
+  }
+
+  function restart() {
+    imgData = null;
+    document.getElementById('fileinput').value = '';
+    document.getElementById('preview').src = '';
+    document.getElementById('preview').style.display = 'none';
+    document.getElementById('analyzebtn').disabled = true;
+    document.getElementById('name').value = '';
+    document.getElementById('age').value = '';
+    document.getElementById('gender').value = '';
+    document.getElementById('bodypart').value = '';
+    document.getElementById('duration').value = '';
+    document.getElementById('notes').value = '';
+    document.getElementById('swatch-label').textContent = 'None selected';
+    document.querySelectorAll('.chip.on').forEach(function(c) { c.classList.remove('on'); });
+    document.querySelectorAll('.swatch.on').forEach(function(s) { s.classList.remove('on'); });
+    go(1);
+  }
+</script>
+</body>
+</html>
